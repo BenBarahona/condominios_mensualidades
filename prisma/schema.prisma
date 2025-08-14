@@ -1,0 +1,68 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Owner {
+  id         String   @id @default(uuid())
+  name       String
+  condos     Condo[]
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("owners")
+}
+
+model Condo {
+  id         String     @id @default(uuid())
+  code       String     @unique
+  size       Float
+  owner      Owner      @relation(fields: [ownerId], references: [id])
+  ownerId    String     @map("owner_id")
+  documents  Document[]
+  createdAt  DateTime   @default(now()) @map("created_at")
+  updatedAt  DateTime   @updatedAt @map("updated_at")
+
+  @@map("condos")
+}
+
+model Document {
+  id           String       @id @default(uuid())
+  amount       Float
+  date        DateTime
+  condo       Condo        @relation(fields: [condoId], references: [id])
+  condoId     String       @map("condo_id")
+  type        DocumentType @relation(fields: [typeId], references: [id])
+  typeId      String       @map("type_id")
+  rate        Rate         @relation(fields: [rateId], references: [id])
+  rateId      String       @map("rate_id")
+
+  @@map("documents")
+}
+
+model DocumentType {
+  id        String     @id @default(uuid())
+  name      String
+  code      String     @unique
+  documents Document[]
+
+  @@map("document_types")
+}
+
+model Rate {
+  id             String     @id @default(uuid())
+  pricePerMeter  Float      @map("price_per_meter")
+  active         Boolean    @default(true)
+  documents      Document[]
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  @@map("rates")
+}
